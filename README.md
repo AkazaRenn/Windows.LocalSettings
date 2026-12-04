@@ -27,13 +27,13 @@ using AkazaRenn.Windows.LocalSettings;
 
 public sealed partial class Settings
 {
-    [ObservableSetting]
+    [LocalSetting]
     public partial double Volume { get; set; } = 0.75;
 }
 ```
 
-The property initializer is the fallback value. Its name, `Volume`, is the local
-settings key.
+The property initializer is the fallback value. The fully qualified property
+name, `Your.Namespace.Settings.Volume`, is the local settings key.
 
 The generated implementation is equivalent to:
 
@@ -90,17 +90,18 @@ The package intentionally does not generate `INotifyPropertyChanged` or a genera
 To persist a setting without generating its changed event:
 
 ```csharp
-[ObservableSetting(raiseEvent: false)]
-public partial double Volume { get; set; } = 0.75;
-```
-
 ## Storage selection
 
 Types supported by `Windows.Storage.ApplicationData.LocalSettings` are stored
 natively. Other types are serialized as JSON with `System.Text.Json`.
 
-Setting keys are limited to the property name. Renaming a property therefore
-changes the key used to read its stored value.
+Settings are stored in the root
+`ApplicationData.Current.LocalSettings.Values` container. Keys use
+`Full.Type.Name.PropertyName`, which prevents unrelated classes from sharing a
+key accidentally.
+
+Windows local-settings keys are limited to 255 characters and each value is
+limited to 8 KB. Renaming a type or property changes its storage key.
 
 ## License
 

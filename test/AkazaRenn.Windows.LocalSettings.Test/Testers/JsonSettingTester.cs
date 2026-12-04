@@ -15,7 +15,7 @@ public class JsonSettingTester<TSettings, TSetting> : SettingTester<TSettings, T
                 settingComparer,
                 (settingProperty, settingValue) =>
                 {
-                    string settingKey = settingProperty.GetPropertyName();
+                    string settingKey = settingProperty.GetSettingKey();
 
                     string settingJsonValue = JsonSerializer.Serialize(settingValue);
 

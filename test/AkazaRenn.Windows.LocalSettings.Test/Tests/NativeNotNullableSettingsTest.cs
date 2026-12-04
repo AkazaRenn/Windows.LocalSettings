@@ -4,23 +4,23 @@ namespace AkazaRenn.Windows.LocalSettings.Test.Tests;
 
 public partial class NativeNotNullableSettings
 {
-    [ObservableSetting] public partial System.Int16 Int16 { get; set; } = default;
-    [ObservableSetting] public partial System.UInt16 UInt16 { get; set; } = default;
-    [ObservableSetting] public partial System.Int32 Int32 { get; set; } = default;
-    [ObservableSetting] public partial System.UInt32 UInt32 { get; set; } = default;
-    [ObservableSetting] public partial System.Int64 Int64 { get; set; } = default;
-    [ObservableSetting] public partial System.UInt64 UInt64 { get; set; } = default;
-    [ObservableSetting] public partial System.Single Single { get; set; } = default;
-    [ObservableSetting] public partial System.Double Double { get; set; } = default;
-    [ObservableSetting] public partial System.Boolean Boolean { get; set; } = default;
-    [ObservableSetting] public partial System.Char Char { get; set; } = default;
-    [ObservableSetting] public partial System.DateTimeOffset DateTimeOffset { get; set; } = default;
-    [ObservableSetting] public partial System.TimeSpan TimeSpan { get; set; } = default;
-    [ObservableSetting] public partial System.Guid Guid { get; set; } = default;
-    [ObservableSetting] public partial global::Windows.Foundation.Point Point { get; set; } = default;
-    [ObservableSetting] public partial global::Windows.Foundation.Size Size { get; set; } = default;
-    [ObservableSetting] public partial global::Windows.Foundation.Rect Rect { get; set; } = default;
-    [ObservableSetting] public partial System.String String { get; set; } = string.Empty;
+    [LocalSetting] public partial System.Int16 Int16 { get; set; } = default;
+    [LocalSetting] public partial System.UInt16 UInt16 { get; set; } = default;
+    [LocalSetting] public partial System.Int32 Int32 { get; set; } = default;
+    [LocalSetting] public partial System.UInt32 UInt32 { get; set; } = default;
+    [LocalSetting] public partial System.Int64 Int64 { get; set; } = default;
+    [LocalSetting] public partial System.UInt64 UInt64 { get; set; } = default;
+    [LocalSetting] public partial System.Single Single { get; set; } = default;
+    [LocalSetting] public partial System.Double Double { get; set; } = default;
+    [LocalSetting] public partial System.Boolean Boolean { get; set; } = default;
+    [LocalSetting] public partial System.Char Char { get; set; } = default;
+    [LocalSetting] public partial System.DateTimeOffset DateTimeOffset { get; set; } = default;
+    [LocalSetting] public partial System.TimeSpan TimeSpan { get; set; } = default;
+    [LocalSetting] public partial System.Guid Guid { get; set; } = default;
+    [LocalSetting] public partial global::Windows.Foundation.Point Point { get; set; } = default;
+    [LocalSetting] public partial global::Windows.Foundation.Size Size { get; set; } = default;
+    [LocalSetting] public partial global::Windows.Foundation.Rect Rect { get; set; } = default;
+    [LocalSetting] public partial System.String String { get; set; } = string.Empty;
 }
 
 [TestClass]

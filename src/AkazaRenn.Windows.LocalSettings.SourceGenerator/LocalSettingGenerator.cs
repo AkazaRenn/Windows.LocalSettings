@@ -8,10 +8,10 @@ using System.Text;
 namespace AkazaRenn.Windows.LocalSettings.SourceGenerator;
 
 [Generator(LanguageNames.CSharp)]
-public class ObservableSettingGenerator : IIncrementalGenerator
+public class LocalSettingGenerator : IIncrementalGenerator
 {
-    private const string ObservableSettingAttributeFullName =
-        "AkazaRenn.Windows.LocalSettings.ObservableSettingAttribute";
+    private const string LocalSettingAttributeFullName =
+        "AkazaRenn.Windows.LocalSettings.LocalSettingAttribute";
     private static readonly string[] NativeSettingTypes =
     {
         "System.Int16",
@@ -72,7 +72,7 @@ public class ObservableSettingGenerator : IIncrementalGenerator
             cancellationToken.ThrowIfCancellationRequested();
 
             if (syntaxContext.SemanticModel.GetSymbolInfo(attribute).Symbol is IMethodSymbol attributeSymbol &&
-                attributeSymbol.ContainingType.ToDisplayString() == ObservableSettingAttributeFullName)
+                attributeSymbol.ContainingType.ToDisplayString() == LocalSettingAttributeFullName)
             {
                 return propertyDeclaration;
             }
@@ -89,7 +89,7 @@ public class ObservableSettingGenerator : IIncrementalGenerator
         context.CancellationToken.ThrowIfCancellationRequested();
 
         INamedTypeSymbol? attributeSymbol =
-            compilation.GetTypeByMetadataName(ObservableSettingAttributeFullName);
+            compilation.GetTypeByMetadataName(LocalSettingAttributeFullName);
         if (attributeSymbol is null || properties.IsDefaultOrEmpty)
         {
             return;
@@ -109,7 +109,7 @@ public class ObservableSettingGenerator : IIncrementalGenerator
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
-            string? source = GeneratePropertiesClass(group.Key, group, attributeSymbol);
+            string? source = GeneratePropertiesClass(group.Key, group);
             if (source is null)
             {
                 continue;
@@ -123,8 +123,7 @@ public class ObservableSettingGenerator : IIncrementalGenerator
 
     private static string? GeneratePropertiesClass(
         INamedTypeSymbol classSymbol,
-        IEnumerable<PropertyToGenerate> propertiesToGenerate,
-        INamedTypeSymbol attributeSymbol)
+        IEnumerable<PropertyToGenerate> propertiesToGenerate)
     {
         if (!classSymbol.ContainingSymbol.Equals(
                 classSymbol.ContainingNamespace,
@@ -150,7 +149,7 @@ public class ObservableSettingGenerator : IIncrementalGenerator
         List<PropertyToGenerate> properties = propertiesToGenerate.ToList();
         foreach (PropertyToGenerate property in properties)
         {
-            ProcessConstructorProperty(source, property, attributeSymbol);
+            ProcessConstructorProperty(source, property);
         }
 
         source.AppendLine("""
@@ -160,7 +159,7 @@ public class ObservableSettingGenerator : IIncrementalGenerator
 
         foreach (PropertyToGenerate property in properties)
         {
-            ProcessProperty(source, property, attributeSymbol);
+            ProcessProperty(source, property);
         }
 
         source.AppendLine("""
@@ -172,8 +171,7 @@ public class ObservableSettingGenerator : IIncrementalGenerator
 
     private static void ProcessConstructorProperty(
         StringBuilder source,
-        PropertyToGenerate propertyToGenerate,
-        INamedTypeSymbol attributeSymbol)
+        PropertyToGenerate propertyToGenerate)
     {
         IPropertySymbol propertySymbol = propertyToGenerate.PropertySymbol;
         string propertyName = propertySymbol.Name;
@@ -182,13 +180,7 @@ public class ObservableSettingGenerator : IIncrementalGenerator
         bool isNativeSettingType = NativeSettingTypes.Contains(
             propertySymbol.Type.GetFullName().TrimEnd('?'));
 
-        AttributeData? attributeData = propertySymbol
-            .GetAttributes()
-            .SingleOrDefault(attribute =>
-                attribute.AttributeClass is INamedTypeSymbol attributeClass &&
-                attributeClass.Equals(attributeSymbol, SymbolEqualityComparer.Default));
-
-        string settingKey = propertyName;
+        string settingKey = GetSettingKey(propertyToGenerate);
         string getMethod =
             (isNativeSettingType ? "GetNativeSetting" : "GetJsonSetting") +
             (isNullableType ? "Nullable" : string.Empty);
@@ -202,8 +194,7 @@ public class ObservableSettingGenerator : IIncrementalGenerator
 
     private static void ProcessProperty(
         StringBuilder source,
-        PropertyToGenerate propertyToGenerate,
-        INamedTypeSymbol attributeSymbol)
+        PropertyToGenerate propertyToGenerate)
     {
         IPropertySymbol propertySymbol = propertyToGenerate.PropertySymbol;
         string propertyName = propertySymbol.Name;
@@ -212,21 +203,10 @@ public class ObservableSettingGenerator : IIncrementalGenerator
         bool isNativeSettingType = NativeSettingTypes.Contains(
             propertySymbol.Type.GetFullName().TrimEnd('?'));
 
-        AttributeData? attributeData = propertySymbol
-            .GetAttributes()
-            .SingleOrDefault(attribute =>
-                attribute.AttributeClass is INamedTypeSymbol attributeClass &&
-                attributeClass.Equals(attributeSymbol, SymbolEqualityComparer.Default));
-
-        bool raiseEvent =
-            attributeData?.ConstructorArguments.ElementAtOrDefault(0).Value as bool? ?? true;
-
-        string settingKey = propertyName;
+        string settingKey = GetSettingKey(propertyToGenerate);
         string setMethod = isNativeSettingType ? "SetNativeSetting" : "SetJsonSetting";
 
-        source.AppendLineIf(
-            raiseEvent,
-            $$"""
+        source.AppendLine($$"""
                     /// <summary>
                     /// Fired when the value of <see cref="{{propertyName}}"/> changes.
                     /// </summary>
@@ -258,9 +238,7 @@ public class ObservableSettingGenerator : IIncrementalGenerator
                                         value);
             """);
 
-        source.AppendLineIf(
-            raiseEvent,
-            $$"""
+        source.AppendLine($$"""
                                     {{propertyName}}Changed?.Invoke(
                                         this,
                                         new global::AkazaRenn.Windows.LocalSettings.SettingValueChangedEventArgs<{{propertyTypeName}}>(
@@ -287,4 +265,9 @@ public class ObservableSettingGenerator : IIncrementalGenerator
         Accessibility.ProtectedAndInternal => "private protected",
         _ => string.Empty,
     };
+
+    private static string GetSettingKey(PropertyToGenerate property)
+    {
+        return $"{property.PropertySymbol.ContainingType.GetFullName()}.{property.PropertySymbol.Name}";
+    }
 }

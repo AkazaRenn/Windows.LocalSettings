@@ -4,11 +4,11 @@ namespace AkazaRenn.Windows.LocalSettings.Test.Tests;
 
 public partial class JsonNullableSettings
 {
-    [ObservableSetting] public partial List<int>? IntList { get; set; } = null;
-    [ObservableSetting] public partial int[]? IntArray { get; set; } = null;
-    [ObservableSetting] public partial List<string>? StringList { get; set; } = null;
-    [ObservableSetting] public partial string[]? StringArray { get; set; } = null;
-    [ObservableSetting] public partial Version? Version { get; set; } = null;
+    [LocalSetting] public partial List<int>? IntList { get; set; } = null;
+    [LocalSetting] public partial int[]? IntArray { get; set; } = null;
+    [LocalSetting] public partial List<string>? StringList { get; set; } = null;
+    [LocalSetting] public partial string[]? StringArray { get; set; } = null;
+    [LocalSetting] public partial Version? Version { get; set; } = null;
 }
 
 [TestClass]

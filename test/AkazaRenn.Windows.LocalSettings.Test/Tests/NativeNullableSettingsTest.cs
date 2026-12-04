@@ -4,23 +4,23 @@ namespace AkazaRenn.Windows.LocalSettings.Test.Tests;
 
 public partial class NativeNullableSettings
 {
-    [ObservableSetting] public partial System.Int16? Int16Null { get; set; } = null;
-    [ObservableSetting] public partial System.UInt16? UInt16Null { get; set; } = null;
-    [ObservableSetting] public partial System.Int32? Int32Null { get; set; } = null;
-    [ObservableSetting] public partial System.UInt32? UInt32Null { get; set; } = null;
-    [ObservableSetting] public partial System.Int64? Int64Null { get; set; } = null;
-    [ObservableSetting] public partial System.UInt64? UInt64Null { get; set; } = null;
-    [ObservableSetting] public partial System.Single? SingleNull { get; set; } = null;
-    [ObservableSetting] public partial System.Double? DoubleNull { get; set; } = null;
-    [ObservableSetting] public partial System.Boolean? BooleanNull { get; set; } = null;
-    [ObservableSetting] public partial System.Char? CharNull { get; set; } = null;
-    [ObservableSetting] public partial System.DateTimeOffset? DateTimeOffsetNull { get; set; } = null;
-    [ObservableSetting] public partial System.TimeSpan? TimeSpanNull { get; set; } = null;
-    [ObservableSetting] public partial System.Guid? GuidNull { get; set; } = null;
-    [ObservableSetting] public partial global::Windows.Foundation.Point? PointNull { get; set; } = null;
-    [ObservableSetting] public partial global::Windows.Foundation.Size? SizeNull { get; set; } = null;
-    [ObservableSetting] public partial global::Windows.Foundation.Rect? RectNull { get; set; } = null;
-    [ObservableSetting] public partial System.String? StringNull { get; set; } = null;
+    [LocalSetting] public partial System.Int16? Int16Null { get; set; } = null;
+    [LocalSetting] public partial System.UInt16? UInt16Null { get; set; } = null;
+    [LocalSetting] public partial System.Int32? Int32Null { get; set; } = null;
+    [LocalSetting] public partial System.UInt32? UInt32Null { get; set; } = null;
+    [LocalSetting] public partial System.Int64? Int64Null { get; set; } = null;
+    [LocalSetting] public partial System.UInt64? UInt64Null { get; set; } = null;
+    [LocalSetting] public partial System.Single? SingleNull { get; set; } = null;
+    [LocalSetting] public partial System.Double? DoubleNull { get; set; } = null;
+    [LocalSetting] public partial System.Boolean? BooleanNull { get; set; } = null;
+    [LocalSetting] public partial System.Char? CharNull { get; set; } = null;
+    [LocalSetting] public partial System.DateTimeOffset? DateTimeOffsetNull { get; set; } = null;
+    [LocalSetting] public partial System.TimeSpan? TimeSpanNull { get; set; } = null;
+    [LocalSetting] public partial System.Guid? GuidNull { get; set; } = null;
+    [LocalSetting] public partial global::Windows.Foundation.Point? PointNull { get; set; } = null;
+    [LocalSetting] public partial global::Windows.Foundation.Size? SizeNull { get; set; } = null;
+    [LocalSetting] public partial global::Windows.Foundation.Rect? RectNull { get; set; } = null;
+    [LocalSetting] public partial System.String? StringNull { get; set; } = null;
 }
 
 [TestClass]

@@ -13,7 +13,7 @@ public class NativeSettingTester<TSettings, TSetting> : SettingTester<TSettings,
                 (a, b) => EqualityComparer<TSetting>.Default.Equals(a, b),
                 (settingProperty, settingValue) =>
                 {
-                    string settingKey = settingProperty.GetPropertyName();
+                    string settingKey = settingProperty.GetSettingKey();
 
                     if (settingValue is null)
                     {
