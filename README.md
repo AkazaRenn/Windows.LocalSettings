@@ -1,150 +1,112 @@
-# WinUI ObservableSettings
+# AkazaRenn.Windows.LocalSettings
 
-[![Nuget](https://img.shields.io/nuget/v/NickJohn.WinUI.ObservableSettings)](https://www.nuget.org/packages/NickJohn.WinUI.ObservableSettings)
-[![build & test](https://github.com/JasonWei512/WinUI-ObservableSettings/actions/workflows/ci.yml/badge.svg)](https://github.com/JasonWei512/WinUI-ObservableSettings/actions/workflows/ci.yml)
+A Roslyn source generator for strongly typed settings backed by
+`Windows.Storage.ApplicationData.Current.LocalSettings`.
 
-A C# source generator to help you generate boilerplates to read and write settings in [Windows.Storage.ApplicationData.Current.LocalSettings](https://learn.microsoft.com/en-us/windows/apps/design/app-settings/store-and-retrieve-app-data#retrieve-the-local-app-data-store) in packaged WinUI 3 app.
+The generator converts partial properties into persisted settings without
+requiring manual backing fields.
 
-It will generate a partial class that:
-- Has strong-typed properties to read and write settings in storage
-- Implements `INotifyPropertyChanged` so you can bind to it in XAML
-- Raises an event when setting value changes
+## Requirements
 
+Partial properties and the C# `field` keyword require .NET 11 or newer.
 
-# Quickstart
+```xml
+<TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
+```
 
-1.  Install `NickJohn.WinUI.ObservableSettings` from [Nuget](https://www.nuget.org/packages/NickJohn.WinUI.ObservableSettings).
+## Install
 
-2.  Say you want to store a `Volume` as `double` in storage, with the default value `0.75`.
+```xml
+<PackageReference Include="AkazaRenn.Windows.LocalSettings" Version="1.0.0" />
+```
 
-    All you need to do is adding an `[ObservableSetting]` attribute to the default value field:
-
-    ```csharp
-    using NickJohn.WinUI.ObservableSettings;
-    ...
-    public partial class SettingsService    // Don't forget to add "partial" keyword to the class!
-    {
-        [ObservableSetting("Volume")]   // The "Volume" here is the key of the setting in storage
-        private readonly double volume = 0.75;  // This field is used as the default setting value
-    }
-    ```
-
-    It will generate a partial class:
-
-    ```csharp
-    public partial class SettingsService : INotifyPropertyChanged
-    {
-        // You can bind to "Volume" in XAML
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        // When the setting "Volume" changes, this event will be raised
-        public event EventHandler<SettingValueChangedEventArgs<double>>? VolumeChanged;
-
-        // Strong typed "Volume" property to read and write setting in storage
-        public double Volume 
-        {
-            get { ... } // Read setting from storage
-            set { ... } // Write setting to storage
-        }
-    }
-    ```
-
-3.  Now you can use the generated class to read and write settings:
-
-    ```csharp
-    SettingsService settingsService = new SettingsService();
-
-    // Handle setting value changed events
-    settingsService.VolumeChanged += (s, e) => 
-    {
-        Debug.WriteLine($"Volume changed from {e.OldValue} to {e.NewValue}");
-    }
-
-    Volume volume = settingsService.Volume; // Read settings from storage
-
-    volume = volume / 2;
-
-    settingsService.Volume = volume // Write settings to storage
-    ```
-
-
-# Details
-
-## How does the generated class look like?
-
-Basically like this:
+## Usage
 
 ```csharp
-public partial class SettingsService : INotifyPropertyChanged
+using AkazaRenn.Windows.LocalSettings;
+
+public sealed partial class Settings
 {
-    private IPropertySet LocalSettings => Windows.Storage.ApplicationData.Current.LocalSettings.Values;
+    [ObservableSetting]
+    public partial double Volume { get; set; } = 0.75;
+}
+```
 
-    public event PropertyChangedEventHandler? PropertyChanged;
+The property initializer is the fallback value. Its name, `Volume`, is the local
+settings key.
 
-    public event EventHandler<SettingValueChangedEventArgs<double>>? VolumeChanged;
-        
-    public double Volume
+The generated implementation is equivalent to:
+
+```csharp
+private bool initialized;
+
+public Settings()
+{
+    Volume = SettingsManager.GetNativeSetting("Volume", Volume);
+    initialized = true;
+}
+
+public event EventHandler<SettingValueChangedEventArgs<double>>? VolumeChanged;
+
+public partial double Volume
+{
+    get => field;
+    set
     {
-        get
+        if (!EqualityComparer<double>.Default.Equals(field, value))
         {
-            if (LocalSettings.TryGetValue("Volume", out object? settingObject))
+            double oldValue = field;
+            field = value;
+
+            if (initialized)
             {
-                if (settingObject is double settingValue)
-                {
-                    return settingValue;
-                }
-            }
-            return volume;
-        }
-        set
-        {
-            double oldValue = Volume;
-            if (!EqualityComparer<double>.Default.Equals(oldValue, value))
-            {
-                LocalSettings["Volume"] = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Volume"));
-                VolumeChanged?.Invoke(this, new SettingValueChangedEventArgs<double>(oldValue, value));
+                SettingsManager.SetNativeSetting("Volume", value);
+                VolumeChanged?.Invoke(this, new(oldValue, value));
             }
         }
     }
 }
 ```
 
-## Provide an explicit setting key
+During construction, the property setter hydrates `field` from storage while
+`initialized` is false, so it does not write the value back or raise an event.
+Later assignments persist and raise the property's typed event.
 
-- It's highly recommended to provide an explicit `settingKey` to the `[ObservableSetting]` attribute.
+## Events
 
-  ```csharp
-  [ObservableSetting("UserEmail")]
-  private readonly string userEmail = "";
-  ```
+Each setting generates a typed event:
 
-- If you don't, the Pascal form of the attributed field name will be used (same as the generated property name). 
+```csharp
+settings.VolumeChanged += (sender, args) =>
+{
+    double previous = args.OldValue;
+    double current = args.NewValue;
+};
+```
 
-  ```csharp
-  [ObservableSetting] // Setting key is "UserEmail"
-  private readonly string userEmail = "";
-  ```
-  
-  ⚠ But if you don't provide an explicit `settingKey`, when you renames the attributed field, the setting key will change, and the saved setting will not be read correctly!
+The package intentionally does not generate `INotifyPropertyChanged` or a general
+`PropertyChanged` event.
 
-## How are the settings stored?
+To persist a setting without generating its changed event:
 
-[Some types](https://learn.microsoft.com/en-us/windows/apps/design/app-settings/store-and-retrieve-app-data#settings) can be directly stored in `Windows.Storage.ApplicationData.Current.LocalSettings`.
+```csharp
+[ObservableSetting(raiseEvent: false)]
+public partial double Volume { get; set; } = 0.75;
+```
 
-- If the type of the setting to save is one of these "native" setting types, it will be directly stored in storage.
+## Storage selection
 
-- Otherwise, it will be serialized as JSON with `System.Text.Json` and saved as `string`.
+Types supported by `Windows.Storage.ApplicationData.LocalSettings` are stored
+natively. Other types are serialized as JSON with `System.Text.Json`.
 
-## Setting size limit
+Setting keys are limited to the property name. Renaming a property therefore
+changes the key used to read its stored value.
 
-According to the [official documents](https://learn.microsoft.com/en-us/uwp/api/windows.storage.applicationdata.localsettings#remarks):
+## License
 
-- Each setting key can be 255 characters in length at most.
-- Each setting can be up to 8K bytes in size.
+MIT. See [LICENSE.txt](LICENSE.txt).
 
-# Acknowledgements
+## Acknowledgements
 
-This project is inspired by:
-- https://github.com/joseangelmt/ObservableSettings
-- [Microsoft MVVM Toolkit Source Generators](https://github.com/CommunityToolkit/dotnet)
+This project is based on
+[JasonWei512/WinUI-ObservableSettings](https://github.com/JasonWei512/WinUI-ObservableSettings).
