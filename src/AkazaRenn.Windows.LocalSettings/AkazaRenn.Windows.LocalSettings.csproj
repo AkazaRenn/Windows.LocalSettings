@@ -14,7 +14,7 @@
     <Title>AkazaRenn.Windows.LocalSettings</Title>
     <Description>A C# source generator for strongly typed Windows local settings.</Description>
     <Authors>AkazaRenn</Authors>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <PackageProjectUrl>https://github.com/AkazaRenn/LocalSettings</PackageProjectUrl>
     <RepositoryUrl>https://github.com/AkazaRenn/LocalSettings</RepositoryUrl>
     <PackageTags>Windows;WinUI;Settings;Local Settings;Source Generator</PackageTags>
