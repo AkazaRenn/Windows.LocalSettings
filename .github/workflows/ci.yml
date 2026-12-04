@@ -2,6 +2,8 @@ name: ci
 
 on: 
   push:
+    branches:
+    - develop
   pull_request: 
   workflow_dispatch:
   release:
@@ -23,13 +25,6 @@ jobs:
       PLATFORM: x64
 
     steps:
-    - name: 📃 Create draft release
-      uses: ncipollo/release-action@v1
-      if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
-      with:
-        draft: true
-        generateReleaseNotes: true
-
     - name: Checkout
       uses: actions/checkout@v3
 
