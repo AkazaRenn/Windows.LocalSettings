@@ -38,7 +38,7 @@ name, `Your.Namespace.Settings.Volume`, is the local settings key.
 The generated implementation is equivalent to:
 
 ```csharp
-private bool initialized;
+private readonly bool initialized = false;
 
 public Settings()
 {

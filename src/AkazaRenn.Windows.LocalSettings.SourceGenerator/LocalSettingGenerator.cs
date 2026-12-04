@@ -140,7 +140,7 @@ public class LocalSettingGenerator : IIncrementalGenerator
             {
                 partial class {{classSymbol.Name}}
                 {
-                    private bool initialized;
+                    private readonly bool initialized = false;
 
                     public {{classSymbol.Name}}()
                     {
