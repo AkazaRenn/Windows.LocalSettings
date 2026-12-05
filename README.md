@@ -87,9 +87,6 @@ settings.VolumeChanged += (sender, args) =>
 The package intentionally does not generate `INotifyPropertyChanged` or a general
 `PropertyChanged` event.
 
-To persist a setting without generating its changed event:
-
-```csharp
 ## Storage selection
 
 Types supported by `Windows.Storage.ApplicationData.LocalSettings` are stored
