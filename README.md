@@ -17,7 +17,7 @@ Partial properties and the C# `field` keyword require .NET 11 or newer.
 ## Install
 
 ```xml
-<PackageReference Include="AkazaRenn.Windows.LocalSettings" Version="1.0.1" />
+<PackageReference Include="AkazaRenn.Windows.LocalSettings" Version="1.0.2" />
 ```
 
 ## Usage
