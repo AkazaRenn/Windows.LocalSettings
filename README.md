@@ -38,12 +38,13 @@ name, `Your.Namespace.Settings.Volume`, is the local settings key.
 The generated implementation is equivalent to:
 
 ```csharp
-private readonly bool initialized = false;
-
 public Settings()
 {
     Volume = SettingsManager.GetNativeSetting("Volume", Volume);
-    initialized = true;
+    VolumeChanged += static (_, args) =>
+    {
+        SettingsManager.SetNativeSetting("Volume", args.NewValue);
+    };
 }
 
 public event EventHandler<SettingValueChangedEventArgs<double>>? VolumeChanged;
@@ -57,20 +58,16 @@ public partial double Volume
         {
             double oldValue = field;
             field = value;
-
-            if (initialized)
-            {
-                SettingsManager.SetNativeSetting("Volume", value);
-                VolumeChanged?.Invoke(this, new(oldValue, value));
-            }
+            VolumeChanged?.Invoke(this, new(oldValue, value));
         }
     }
 }
 ```
 
-During construction, the property setter hydrates `field` from storage while
-`initialized` is false, so it does not write the value back or raise an event.
-Later assignments persist and raise the property's typed event.
+During construction, the property setter hydrates `field` from storage before
+the static save handler is subscribed, so it does not write the value back or
+raise an event. Later assignments raise the property's typed event, whose
+generator-provided static handler persists the new value.
 
 ## Events
 

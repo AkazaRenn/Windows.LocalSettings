@@ -140,8 +140,6 @@ public class LocalSettingGenerator : IIncrementalGenerator
             {
                 partial class {{classSymbol.Name}}
                 {
-                    private readonly bool initialized = false;
-
                     public {{classSymbol.Name}}()
                     {
             """);
@@ -153,7 +151,6 @@ public class LocalSettingGenerator : IIncrementalGenerator
         }
 
         source.AppendLine("""
-                        initialized = true;
                     }
             """);
 
@@ -175,7 +172,6 @@ public class LocalSettingGenerator : IIncrementalGenerator
     {
         IPropertySymbol propertySymbol = propertyToGenerate.PropertySymbol;
         string propertyName = propertySymbol.Name;
-        string propertyTypeName = propertySymbol.Type.GetFullNameWithGlobalPrefix();
         bool isNullableType = propertySymbol.Type.IsNullableType();
         bool isNativeSettingType = NativeSettingTypes.Contains(
             propertySymbol.Type.GetFullName().TrimEnd('?'));
@@ -184,11 +180,18 @@ public class LocalSettingGenerator : IIncrementalGenerator
         string getMethod =
             (isNativeSettingType ? "GetNativeSetting" : "GetJsonSetting") +
             (isNullableType ? "Nullable" : string.Empty);
+        string setMethod = isNativeSettingType ? "SetNativeSetting" : "SetJsonSetting";
 
         source.AppendLine($$"""
                         {{propertyName}} = global::AkazaRenn.Windows.LocalSettings.Internal.SettingsManager.{{getMethod}}(
                             "{{settingKey}}",
                             {{propertyName}});
+                        {{propertyName}}Changed += static (_, args) =>
+                        {
+                            global::AkazaRenn.Windows.LocalSettings.Internal.SettingsManager.{{setMethod}}(
+                                "{{settingKey}}",
+                                args.NewValue);
+                        };
             """);
     }
 
@@ -200,11 +203,6 @@ public class LocalSettingGenerator : IIncrementalGenerator
         string propertyName = propertySymbol.Name;
         string escapedPropertyName = "@" + propertyName;
         string propertyTypeName = propertySymbol.Type.GetFullNameWithGlobalPrefix();
-        bool isNativeSettingType = NativeSettingTypes.Contains(
-            propertySymbol.Type.GetFullName().TrimEnd('?'));
-
-        string settingKey = GetSettingKey(propertyToGenerate);
-        string setMethod = isNativeSettingType ? "SetNativeSetting" : "SetJsonSetting";
 
         source.AppendLine($$"""
                     /// <summary>
@@ -231,23 +229,17 @@ public class LocalSettingGenerator : IIncrementalGenerator
                             {
                                 {{propertyTypeName}} oldValue = field;
                                 field = value;
-                                if (initialized)
-                                {
-                                    global::AkazaRenn.Windows.LocalSettings.Internal.SettingsManager.{{setMethod}}(
-                                        "{{settingKey}}",
-                                        value);
             """);
 
         source.AppendLine($$"""
-                                    {{propertyName}}Changed?.Invoke(
-                                        this,
-                                        new global::AkazaRenn.Windows.LocalSettings.SettingValueChangedEventArgs<{{propertyTypeName}}>(
-                                            oldValue,
-                                            value));
+                                {{propertyName}}Changed?.Invoke(
+                                    this,
+                                    new global::AkazaRenn.Windows.LocalSettings.SettingValueChangedEventArgs<{{propertyTypeName}}>(
+                                        oldValue,
+                                        value));
             """);
 
         source.AppendLine("""
-                                }
                             }
                         }
                     }
